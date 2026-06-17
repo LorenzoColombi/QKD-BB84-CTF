@@ -1,0 +1,4 @@
+flask
+qutip
+requests
+numpy

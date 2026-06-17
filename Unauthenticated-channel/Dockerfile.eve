@@ -1,0 +1,20 @@
+FROM python:3-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nano vim-tiny less curl && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Only install what the player needs (no flask/qutip — those are server-side)
+RUN pip install --no-cache-dir requests numpy
+
+# Copy only what the player should have access to
+COPY eve/welcome.py  /app/welcome.py
+COPY utilities.py    /app/utilities.py
+
+# Show the briefing on shell login
+RUN echo 'python3 /app/welcome.py' >> /root/.bashrc && \
+    echo 'cd /app' >> /root/.bashrc
+
+CMD ["sleep", "infinity"]

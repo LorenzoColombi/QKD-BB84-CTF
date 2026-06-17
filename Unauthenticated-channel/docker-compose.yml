@@ -1,0 +1,46 @@
+services:
+  channel:
+    build: .
+    command: python channel_service.py
+    environment:
+      - PORT=5003
+    ports:
+      - "5003:5003"
+
+  alice:
+    build: .
+    command: python alice_service.py
+    environment:
+      - PORT=5001
+      - CHANNEL_URL=http://channel:5003
+    ports:
+      - "5001:5001"
+    depends_on:
+      - channel
+
+  bob:
+    build: .
+    command: python bob_service.py
+    environment:
+      - PORT=5002
+      - CHANNEL_URL=http://channel:5003
+      - FLAG=CTF{quantum_is_not_secure_without_auth}
+    ports:
+      - "5002:5002"
+    depends_on:
+      - channel
+
+  eve:
+    build:
+      context: .
+      dockerfile: Dockerfile.eve
+    environment:
+      - ALICE_URL=http://alice:5001
+      - BOB_URL=http://bob:5002
+      - CHANNEL_URL=http://channel:5003
+    depends_on:
+      - alice
+      - bob
+      - channel
+    stdin_open: true
+    tty: true

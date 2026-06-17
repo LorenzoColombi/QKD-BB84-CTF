@@ -1,0 +1,29 @@
+services:
+  challenge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: unideal-qkd-challenge
+    environment:
+      - FLAG=flag{bb84_partial_intercept_resend}
+      - QBER_THRESHOLD=0.10
+      - TEST_FRACTION=0.20
+      - NATURAL_NOISE=0.015
+      - MIN_KEY_BITS=64
+      - FLAG_KEY_BITS=48
+      - MASTER_POOL=2048
+    ports:
+      - "5005:5005"
+
+  eve:
+    build:
+      context: .
+      dockerfile: Dockerfile.eve
+    container_name: unideal-qkd-eve
+    depends_on:
+      - challenge
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+    stdin_open: true
+    tty: true

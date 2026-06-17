@@ -1,0 +1,11 @@
+FROM python:3.11-slim
+
+WORKDIR /home/eve
+
+RUN pip install --no-cache-dir requests
+
+COPY eve/welcome.py /opt/welcome.py
+
+ENV CHALLENGE_URL=http://challenge:5005
+
+CMD ["bash", "-lc", "python /opt/welcome.py && exec bash"]
